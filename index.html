@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Activité CV – Compétences Conducteur de travaux</title>
+
+  <style>
+    /* RESET + BASE */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", sans-serif;
+    }
+
+    body {
+      background: #e2e8f0;
+      padding: 40px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* LAYOUT PRINCIPAL */
+    .app-container {
+      max-width: 1300px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 24px;
+    }
+
+    /* PANEL BLEU : BLOCS À GLISSER */
+    .blocks-panel {
+      background: #1e3a8a;
+      color: #f1f5f9;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+
+    .blocks-panel h2 {
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+    }
+
+    .blocks-panel p {
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      color: #cbd5e1;
+    }
+
+    .blocks-list {
+      max-height: 75vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 6px;
+    }
+
+    /* BLOCS BLEUS */
+    .block-item {
+      background: #3b82f6;
+      color: white;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #1d4ed8;
+      cursor: grab;
+      font-size: 0.85rem;
+      transition: 0.15s;
+      position: relative;
+    }
+
+    .block-item:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+    }
+
+    .block-item.dragging {
+      opacity: 0.7;
+      cursor: grabbing;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+
+    /* BOUTON SUPPRESSION SUR LES BLOCS DÉPOSÉS */
+    .block-remove {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      background: #ef4444;
+      color: white;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 0.7rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    /* CV PREMIUM */
+    .cv-container {
+      background: white;
+      padding: 26px;
+      border-radius: 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* EN-TÊTE PDF */
+    #pdfHeader {
+      text-align: center;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    #pdfHeader h1 {
+      color: #1e3a8a;
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+    }
+
+    #pdfHeader p {
+      color: #475569;
+      font-size: 0.9rem;
+    }
+
+    /* HEADER CV */
+    .cv-header {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 14px;
+    }
+
+    .avatar {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .cv-name {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .cv-title {
+      font-size: 0.95rem;
+      color: #475569;
+    }
+
+    /* CORPS DU CV */
+    .cv-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .cv-section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #1e293b;
+    }
+
+    /* DROP ZONES */
+    .drop-zone {
+      background: #f8fafc;
+      border: 2px dashed #60a5fa;
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: 0.2s;
+    }
+
+    .drop-zone.highlight {
+      background: #dbeafe;
+      border-color: #2563eb;
+    }
+
+    .drop-placeholder {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    /* BLOCS DANS DROPZONE — LISIBLES */
+    .drop-zone .block-item {
+      background: #e0e7ff !important;
+      color: #1e3a8a !important;
+      border-color: #93c5fd !important;
+    }
+
+    /* BOUTONS */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .score-badge {
+      background: #1e293b;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    .feedback {
+      font-size: 0.85rem;
+      margin-top: 6px;
+    }
+
+    .feedback.good { color: #15803d; }
+    .feedback.medium { color: #b45309; }
+    .feedback.bad { color: #b91c1c; }
+
+    /* MODALE CONSIGNES */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 9999;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.55);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 24px;
+      border-radius: 14px;
+      width: 420px;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    .modal-content h2 {
+      margin-bottom: 10px;
+      color: #1e3a8a;
+    }
+
+    .modal-content p {
+      font-size: 0.9rem;
+      color: #475569;
+      margin-bottom: 16px;
+    }
+
+    /* IMPRESSION : EXPORT SIMPLE ET FIABLE */
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+      }
+      .blocks-panel {
+        display: none;
+      }
+      .app-container {
+        grid-template-columns: 1fr;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+      #pdfHeader {
+        display: block !important;
+      }
+    }
+
+    /* PAGE D'INTRODUCTION */
+    .intro-screen {
+      position: fixed;
+      z-index: 10000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #2563eb 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: "Inter", sans-serif;
+    }
+
+    .intro-card {
+      background: white;
+      padding: 40px;
+      border-radius: 18px;
+      width: 440px;
+      max-width: 90%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+
+    .intro-card h1 {
+      color: #1e3a8a;
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }
+
+    .intro-card p {
+      color: #475569;
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+    }
+
+    .intro-field {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .intro-field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+
+    .intro-field input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: "Inter", sans-serif;
+      transition: 0.2s;
+      outline: none;
+    }
+
+    .intro-field input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+    }
+
+    .intro-error {
+      color: #b91c1c;
+      font-size: 0.8rem;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .intro-start-btn {
+      margin-top: 20px;
+      padding: 12px 32px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: "Inter", sans-serif;
+      transition: 0.15s;
+    }
+
+    .intro-start-btn:hover {
+      background: #1d4ed8;
+      transform: translateY(-2px);
+    }
+
+    @media print {
+      .intro-screen {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="intro-screen" id="introScreen">
+  <div class="intro-card">
+    <h1>Activité CV – Conducteur de travaux</h1>
+    <p>Complète tes informations avant de commencer.</p>
+    <div class="intro-field">
+      <label for="inputNom">Nom</label>
+      <input type="text" id="inputNom" placeholder="Ton nom">
+    </div>
+    <div class="intro-field">
+      <label for="inputPrenom">Prénom</label>
+      <input type="text" id="inputPrenom" placeholder="Ton prénom">
+    </div>
+    <div class="intro-field">
+      <label for="inputFormation">Formation</label>
+      <input type="text" id="inputFormation" placeholder="Ta formation">
+    </div>
+    <div class="intro-error" id="introError">Veuillez remplir tous les champs.</div>
+    <button class="intro-start-btn" id="introStartBtn">Commencer</button>
+  </div>
+</div>
+
+<div class="app-container">
+
+  <aside class="blocks-panel">
+    <h2>Blocs de compétences</h2>
+    <p>Glisse les blocs dans les bonnes zones du CV.</p>
+
+    <div class="blocks-list" id="blocksList">
+
+      <div class="block-item" draggable="true" data-id="pro1">Analyse technique du dossier</div>
+      <div class="block-item" draggable="true" data-id="pro2">Préparation et organisation du chantier</div>
+      <div class="block-item" draggable="true" data-id="pro3">Planification et ordonnancement OPC</div>
+      <div class="block-item" draggable="true" data-id="pro4">Coordination des corps d'état</div>
+      <div class="block-item" draggable="true" data-id="pro5">Suivi technique et contrôle qualité</div>
+      <div class="block-item" draggable="true" data-id="pro6">Gestion budgétaire et financière</div>
+      <div class="block-item" draggable="true" data-id="pro7">Management des équipes chantier</div>
+      <div class="block-item" draggable="true" data-id="pro8">Sécurité et prévention PPSPS</div>
+      <div class="block-item" draggable="true" data-id="pro9">Relation client et reporting — Présenter l'avancement, argumenter en réunion, préserver les intérêts de l'entreprise.</div>
+      <div class="block-item" draggable="true" data-id="pro10">Réception des travaux et gestion des garanties</div>
+
+      <div class="block-item" draggable="true" data-id="pro11">Cartographie émotionnelle du chantier</div>
+      <div class="block-item" draggable="true" data-id="pro12">Stabilisation des flux humains</div>
+      <div class="block-item" draggable="true" data-id="pro13">Anticipation des zones de friction future</div>
+      <div class="block-item" draggable="true" data-id="pro14">Gestion des matériaux à humeur variable</div>
+      <div class="block-item" draggable="true" data-id="pro15">Orchestration des silences techniques</div>
+      <div class="block-item" draggable="true" data-id="pro16">Calibration des rythmes de production invisibles</div>
+      <div class="block-item" draggable="true" data-id="pro17">Détection des micro tensions structurelles</div>
+      <div class="block-item" draggable="true" data-id="pro18">Gestion des priorités paradoxales</div>
+      <div class="block-item" draggable="true" data-id="pro19">Synchronisation des corps d'état silencieux</div>
+      <div class="block-item" draggable="true" data-id="pro20">Pilotage des zones à inertie émotionnelle</div>
+      <div class="block-item" draggable="true" data-id="pro21">Prévision des ruptures de cohésion technique</div>
+      <div class="block-item" draggable="true" data-id="pro22">Gestion des aléas à propagation rapide</div>
+      <div class="block-item" draggable="true" data-id="pro23">Construction de trajectoires de chantier alternatives</div>
+      <div class="block-item" draggable="true" data-id="pro24">Stabilisation des relations inter métiers sensibles</div>
+      <div class="block-item" draggable="true" data-id="pro25">Gestion des flux de décision en cascade</div>
+
+      <div class="block-item" draggable="true" data-id="perso1">Leadership opérationnel</div>
+      <div class="block-item" draggable="true" data-id="perso2">Rigueur organisationnelle</div>
+      <div class="block-item" draggable="true" data-id="perso3">Communication claire et assertive</div>
+      <div class="block-item" draggable="true" data-id="perso4">Gestion du stress et sang froid</div>
+      <div class="block-item" draggable="true" data-id="perso5">Adaptabilité</div>
+      <div class="block-item" draggable="true" data-id="perso6">Sens des responsabilités</div>
+
+      <div class="block-item" draggable="true" data-id="perso7">Calme structurel</div>
+      <div class="block-item" draggable="true" data-id="perso8">Vision tridimensionnelle des problèmes</div>
+      <div class="block-item" draggable="true" data-id="perso9">Souplesse décisionnelle</div>
+      <div class="block-item" draggable="true" data-id="perso10">Cohérence humaine</div>
+      <div class="block-item" draggable="true" data-id="perso11">Stabilité directionnelle</div>
+      <div class="block-item" draggable="true" data-id="perso12">Sens de l'harmonie constructive</div>
+
+    </div>
+  </aside>
+
+  <main class="cv-container" id="pdfArea">
+
+    <div id="pdfHeader">
+      <h1>Résultat de l'activité – Conducteur de travaux</h1>
+      <p id="pdfStudentInfo"></p>
+      <p id="pdfDate"></p>
+    </div>
+
+    <header class="cv-header">
+      <div class="avatar">JD</div>
+      <div>
+        <div class="cv-name">Julien DUPONT</div>
+        <div class="cv-title">Candidat au poste de Conducteur de travaux</div>
+      </div>
+    </header>
+
+    <section class="cv-body">
+
+      <div>
+        <div class="cv-section-title">Compétences personnelles</div>
+        <div class="drop-zone" id="dropPerso">
+          <div class="drop-placeholder">Dépose ici les qualités personnelles adaptées.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="cv-section-title">Compétences professionnelles</div>
+        <div class="drop-zone" id="dropPro">
+          <div class="drop-placeholder">Dépose ici les compétences professionnelles adaptées.</div>
+        </div>
+      </div>
+
+    </section>
+
+    <div class="controls">
+      <button class="btn btn-primary" id="checkBtn">Corriger</button>
+      <button class="btn btn-secondary" id="resetBtn">Réinitialiser</button>
+      <button class="btn btn-secondary" id="consignesBtn">Consignes</button>
+      <button class="btn btn-primary" id="pdfBtn">Exporter PDF</button>
+      <span class="score-badge" id="scoreBadge">Score : 0 / 16</span>
+    </div>
+
+    <div class="feedback" id="feedbackText">
+      Glisse les blocs dans les zones du CV, puis clique sur Corriger.
+    </div>
+
+  </main>
+
+</div>
+
+<div id="modalConsignes" class="modal">
+  <div class="modal-content">
+    <h2>Consignes</h2>
+    <p>
+      Sélectionne et dépose dans le CV uniquement les compétences réellement pertinentes pour un Conducteur de travaux.
+      <br><br>
+      • 10 compétences professionnelles attendues  
+      • 6 compétences personnelles attendues  
+      <br><br>
+      Clique ensuite sur "Corriger" pour obtenir ton score.
+    </p>
+    <button id="closeModal" class="btn btn-primary">Fermer</button>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const goodPro = ["pro1","pro2","pro3","pro4","pro5","pro6","pro7","pro8","pro9","pro10"];
+  const goodPerso = ["perso1","perso2","perso3","perso4","perso5","perso6"];
+
+  const blocksList = document.getElementById("blocksList");
+  const dropZones = document.querySelectorAll(".drop-zone");
+  const checkBtn = document.getElementById("checkBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const consignesBtn = document.getElementById("consignesBtn");
+  const pdfBtn = document.getElementById("pdfBtn");
+  const scoreBadge = document.getElementById("scoreBadge");
+  const feedbackText = document.getElementById("feedbackText");
+  const modal = document.getElementById("modalConsignes");
+  const closeModal = document.getElementById("closeModal");
+  const pdfHeader = document.getElementById("pdfHeader");
+  const pdfDate = document.getElementById("pdfDate");
+  const pdfStudentInfo = document.getElementById("pdfStudentInfo");
+  let dragged = null;
+
+  let studentNom = "";
+  let studentPrenom = "";
+  let studentFormation = "";
+
+  const introScreen = document.getElementById("introScreen");
+  const introStartBtn = document.getElementById("introStartBtn");
+  const introError = document.getElementById("introError");
+  const inputNom = document.getElementById("inputNom");
+  const inputPrenom = document.getElementById("inputPrenom");
+  const inputFormation = document.getElementById("inputFormation");
+
+  introStartBtn.addEventListener("click", () => {
+    const nom = inputNom.value.trim();
+    const prenom = inputPrenom.value.trim();
+    const formation = inputFormation.value.trim();
+
+    if (!nom || !prenom || !formation) {
+      introError.style.display = "block";
+      return;
+    }
+
+    introError.style.display = "none";
+    studentNom = nom;
+    studentPrenom = prenom;
+    studentFormation = formation;
+
+    document.querySelector(".cv-name").textContent = prenom + " " + nom.toUpperCase();
+    document.querySelector(".avatar").textContent = prenom.charAt(0).toUpperCase() + nom.charAt(0).toUpperCase();
+
+    introScreen.style.display = "none";
+  });
+
+  function shuffleBlocks() {
+    const items = Array.from(blocksList.children);
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    items.forEach(el => blocksList.appendChild(el));
+  }
+
+  function addRemoveButton(block) {
+    if (block.querySelector(".block-remove")) return;
+    const btn = document.createElement("div");
+    btn.className = "block-remove";
+    btn.textContent = "×";
+    btn.addEventListener("click", () => {
+      btn.remove();
+      blocksList.appendChild(block);
+    });
+    block.appendChild(btn);
+  }
+
+  function removeRemoveButton(block) {
+    const btn = block.querySelector(".block-remove");
+    if (btn) btn.remove();
+  }
+
+  function activateDragAndDrop() {
+    const blocks = document.querySelectorAll(".block-item");
+    blocks.forEach(block => {
+      block.setAttribute("draggable", "true");
+
+      block.addEventListener("dragstart", () => {
+        dragged = block;
+        block.classList.add("dragging");
+      });
+
+      block.addEventListener("dragend", () => {
+        dragged = null;
+        block.classList.remove("dragging");
+      });
+    });
+
+    dropZones.forEach(zone => {
+      zone.addEventListener("dragover", e => {
+        e.preventDefault();
+        zone.classList.add("highlight");
+      });
+
+      zone.addEventListener("dragleave", () => {
+        zone.classList.remove("highlight");
+      });
+
+      zone.addEventListener("drop", e => {
+        e.preventDefault();
+        zone.classList.remove("highlight");
+        if (dragged) {
+          const placeholder = zone.querySelector(".drop-placeholder");
+          if (placeholder) placeholder.remove();
+          zone.appendChild(dragged);
+          addRemoveButton(dragged);
+        }
+      });
+    });
+
+    blocksList.addEventListener("dragover", e => e.preventDefault());
+    blocksList.addEventListener("drop", e => {
+      e.preventDefault();
+      if (dragged) {
+        removeRemoveButton(dragged);
+        blocksList.appendChild(dragged);
+      }
+    });
+  }
+
+  function getIds(zone) {
+    return [...zone.querySelectorAll(".block-item")].map(b => b.dataset.id);
+  }
+
+  function resetActivity() {
+    document.querySelectorAll(".block-item").forEach(b => {
+      removeRemoveButton(b);
+      blocksList.appendChild(b);
+    });
+    dropZones.forEach(zone => {
+      const isPerso = zone.id === "dropPerso";
+      zone.innerHTML = `<div class="drop-placeholder">Dépose ici les ${isPerso ? "qualités personnelles" : "compétences professionnelles"} adaptées.</div>`;
+    });
+    shuffleBlocks();
+    scoreBadge.textContent = "Score : 0 / 16";
+    feedbackText.textContent = "Glisse les blocs dans les zones du CV, puis clique sur Corriger.";
+    feedbackText.className = "feedback";
+
+    activateDragAndDrop();
+  }
+
+  checkBtn.addEventListener("click", () => {
+    const proIds = getIds(document.getElementById("dropPro"));
+    const persoIds = getIds(document.getElementById("dropPerso"));
+
+    let score = 0;
+    goodPro.forEach(id => { if (proIds.includes(id)) score++; });
+    goodPerso.forEach(id => { if (persoIds.includes(id)) score++; });
+
+    scoreBadge.textContent = `Score : ${score} / 16`;
+
+    let appreciation = "";
+    if (score <= 6) {
+      appreciation = "Résultat insuffisant";
+      feedbackText.className = "feedback bad";
+    } else if (score <= 12) {
+      appreciation = "Résultat correct";
+      feedbackText.className = "feedback medium";
+    } else {
+      appreciation = "Très bon travail";
+      feedbackText.className = "feedback good";
+    }
+
+    feedbackText.textContent = `${appreciation} — Score : ${score} / 16`;
+  });
+
+  resetBtn.addEventListener("click", resetActivity);
+
+  consignesBtn.addEventListener("click", () => {
+    modal.style.display = "flex";
+  });
+
+  closeModal.addEventListener("click", () => {
+    modal.style.display = "none";
+  });
+
+  window.addEventListener("click", e => {
+    if (e.target === modal) modal.style.display = "none";
+  });
+
+  pdfBtn.addEventListener("click", () => {
+    const today = new Date().toLocaleDateString("fr-FR");
+    pdfStudentInfo.textContent = "Nom : " + studentNom + " | Prénom : " + studentPrenom + " | Formation : " + studentFormation;
+    pdfDate.textContent = "Date : " + today;
+    pdfHeader.style.display = "block";
+    window.print();
+    setTimeout(() => {
+      pdfHeader.style.display = "none";
+      pdfStudentInfo.textContent = "";
+    }, 500);
+  });
+
+  shuffleBlocks();
+  activateDragAndDrop();
+});
+</script>
+
+</body>
+</html>
